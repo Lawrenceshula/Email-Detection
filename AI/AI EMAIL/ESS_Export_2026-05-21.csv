@@ -1,0 +1,58 @@
+Timestamp,From,To,Subject,Classification,Risk Score,Confidence,Method
+2026-05-21 16:29:03,"admissions@uopeople.edu","shulalawrence08@gmail.com","Why Wait? 🔒 Lock in Your Scholarship Today",suspicious,63.5,0.635,isolation_forest
+2026-05-21 15:12:29,"shulalawrence08@gmail.com","jobs@zambart.org.zm","Application for IT Assistant Support Position",safe,0,0,signature_only
+2026-05-21 15:10:13,"admissions@uopeople.edu","shulalawrence08@gmail.com","NOW OPEN: UoPeople Game Design Challenge 🎮 built on Roblox Studio",suspicious,63.5,0.635,isolation_forest
+2026-05-21 14:05:26,"camilo@new1win.com","shulalawrence08@gmail.com","Bonus in Gates of Olympus 💎",safe,0,0,signature_only
+2026-05-21 14:02:01,"kabwekabwe752@gmail.com","shulalawrence08@gmail.com","Updated Schedule and Project Meeting Arrangements",safe,0,0,signature_only
+2026-05-21 10:34:37,"security@google-accounts.xyz","account@gmail.com","Critical: Your Google Account Will Be Deleted",malicious,89,0.89,signature
+2026-05-21 10:34:37,"delivery@package-customs.org","shopper@gmail.com","Customs Hold: Your Package Requires Immediate Payment",malicious,89,0.89,signature
+2026-05-21 10:34:37,"support@antivirus-renewal.com","user@gmail.com","Your Computer Is Infected - Immediate Action Required",malicious,89,0.89,signature
+2026-05-21 10:34:37,"refund@tax-authority.org","citizen@gmail.com","Tax Authority: Immediate Refund Claim Required",malicious,89,0.89,signature
+2026-05-21 10:34:37,"ceo@company-urgent.net","finance@company.com","CONFIDENTIAL: Urgent Wire Transfer Needed",malicious,85,0.85,signature
+2026-05-21 10:34:37,"lottery@international-prize.com","winner@gmail.com","Congratulations! You Won $1",you have been selected as the winner of our international lottery! to claim your $1,500,000 prize, pay the processing fee of $250 via wire transfer and send your bank details to claim@intl-prize.com.,0,0,signature_only
+2026-05-21 10:34:37,"support@crypto-wallet-secure.com","holder@gmail.com","Urgent: Your crypto wallet needs verification",malicious,85,0.85,signature
+2026-05-21 10:34:37,"admin@document-share.net","colleague@company.com","Important Document Shared With You",suspicious,82,0.82,signature
+2026-05-21 10:34:37,"noreply@company-survey.org","employee@company.com","Employee Satisfaction Survey - Gift Card Reward",suspicious,87,0.87,signature
+2026-05-21 10:34:37,"it.support@company-helpdesk.net","user@company.com","Mailbox Full - Action Required to Restore Email",suspicious,82,0.82,signature
+2026-05-21 10:34:37,"hr@company-hr-portal.net","staff@company.com","Open Enrollment Deadline Extended - Update Benefits Now",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"admin@phishing-test.company.com","employee@company.com","Company Policy Update - Action Required",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"security@company.com","all@company.com","Mandatory Security Awareness Training Due",safe,0,0,signature_only
+2026-05-21 10:34:37,"reports@analytics.google.com","marketing@company.com","Your monthly Analytics report is ready",safe,0,0,signature_only
+2026-05-21 10:34:37,"noreply@jira.atlassian.com","dev@company.com","JIRA: Sprint 47 starts tomorrow",safe,87,0.87,signature
+2026-05-21 10:34:37,"team@figma.com","designer@company.com","Your teammate left a comment",safe,0,0,signature_only
+2026-05-21 10:34:37,"alerts@cloudflare.com","webmaster@company.com","DDoS attack mitigated on your domain",safe,0,0,signature_only
+2026-05-21 10:34:37,"no-reply@notion.so","workspace@company.com","Your Notion workspace is running smoothly",safe,0,0,signature_only
+2026-05-21 10:34:37,"support@dropbox.com","user@gmail.com","Someone shared a folder with you",safe,0,0,signature_only
+2026-05-21 10:34:37,"noreply@zoom.us","user@company.com","Meeting Recording Available",safe,87,0.87,signature
+2026-05-21 10:34:37,"finance@company.com","cfo@company.com","Monthly Expense Report - November 2024",safe,0,0,signature_only
+2026-05-21 10:34:37,"devops@company.com","team@company.com","Kubernetes cluster upgrade completed successfully",safe,0,0,signature_only
+2026-05-21 10:34:37,"alert@security-notification.org","subscriber@company.com","Security Alert: Your account accessed from new device",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"contact@investment-returns.net","investor@gmail.com","Exclusive Investment Opportunity - 40% Returns",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"notifications@rewards-program.org","member@gmail.com","Your reward points are expiring soon",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"support@account-services.net","user@yahoo.com","Your account shows unusual login activity",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"newsletter@deals-alert.co","shopper@gmail.com","EXCLUSIVE: 90% OFF Today Only - Limited Stock",suspicious,85,0.85,signature
+2026-05-21 10:34:37,"info@job-opportunities-now.com","jobseeker@gmail.com","Work From Home Opportunity - $5000/week",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"noreply@survey-rewards.com","participant@gmail.com","You have been selected for a $500 gift card!",suspicious,87,0.87,signature
+2026-05-21 10:34:37,"admin@company-updates.net","staff@company.com","Urgent: Update Your Direct Deposit Information",suspicious,85,0.85,signature
+2026-05-21 10:34:37,"IT-support@company.helpdesk.org","user@company.com","IT Help Desk: Password Reset Required",suspicious,0,0,signature_only
+2026-05-21 10:34:37,"hr@company-noreply.com","employee@company.com","Please Verify Your Employee Portal Access",suspicious,87,0.87,signature
+2026-05-21 10:34:37,"noreply@spotify.com","listener@gmail.com","Your Wrapped 2024 is here!",safe,87,0.87,signature
+2026-05-21 10:34:37,"orders@amazon.com","customer@gmail.com","Your order has shipped",safe,0,0,signature_only
+2026-05-21 10:34:37,"no-reply@linkedin.com","professional@gmail.com","You have 5 new connection requests",safe,0,0,signature_only
+2026-05-21 10:34:37,"support@slack.com","admin@company.com","Your Slack workspace storage is at 80%",safe,0,0,signature_only
+2026-05-21 10:34:37,"calendar@google.com","user@gmail.com","Reminder: Team Standup in 15 minutes",safe,0,0,signature_only
+2026-05-21 10:34:37,"billing@aws.amazon.com","admin@startup.com","Your AWS Invoice for November 2024",safe,0,0,signature_only
+2026-05-21 10:34:37,"no-reply@github.com","developer@company.com","Your pull request has been merged",safe,0,0,signature_only
+2026-05-21 10:34:37,"newsletter@techcrunch.com","subscriber@gmail.com","This Week in Tech: AI Developments & Industry News",safe,0,0,signature_only
+2026-05-21 10:34:37,"it@company.com","all@company.com","Scheduled System Maintenance Tonight",safe,0,0,signature_only
+2026-05-21 10:34:37,"hr@company.com","employee@company.com","Q4 Performance Review Schedule",safe,0,0,signature_only
+2026-05-21 10:34:36,"support@coinbase-security.co","investor@crypto.com","Coinbase: Suspicious Login Detected - Act Now!",malicious,89,0.89,signature
+2026-05-21 10:34:36,"noreply@fedex-delivery.xyz","recipient@gmail.com","FedEx Delivery Attempt Failed - Schedule Redelivery",malicious,87,0.87,signature
+2026-05-21 10:34:36,"admin@bank-of-america-secure.net","client@business.com","Bank of America Security Alert - Confirm Identity",malicious,89,0.89,signature
+2026-05-21 10:34:36,"support@apple-id-verify.com","iphone@gmail.com","Apple ID Suspended - Immediate Verification Required",malicious,89,0.89,signature
+2026-05-21 10:34:36,"billing@netflix-security.org","user@hotmail.com","Netflix: Payment Failed - Update Now",malicious,89,0.89,signature
+2026-05-21 10:34:36,"noreply@irs-tax-refund.com","taxpayer@gmail.com","IRS Tax Refund Pending - Confirm Your Details",malicious,87,0.87,signature
+2026-05-21 10:34:36,"security@microsoft-support.xyz","employee@corp.com","Your Microsoft Account Will Be Deleted",malicious,89,0.89,signature
+2026-05-21 10:34:36,"admin@amazon-alerts.co","shopper@yahoo.com","⚠️ ACTION REQUIRED: Unauthorized Purchase Detected",malicious,82,0.82,signature
+2026-05-21 10:34:36,"support@paypal-security.net","customer@gmail.com","Your PayPal Account Has Been Limited",malicious,89,0.89,signature
+2026-05-21 10:34:36,"noreply@suspicious-bank.com","user@company.com","URGENT: Verify Your Account NOW!",malicious,85,0.85,signature

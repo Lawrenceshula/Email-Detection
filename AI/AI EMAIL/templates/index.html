@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Email Security">
+
+    <title>Email Security Shield</title>
+
+    <script>
+        try {
+            const storedTheme = localStorage.getItem("ess-theme");
+            const preferredTheme =
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light";
+
+            document.documentElement.dataset.theme =
+                storedTheme || preferredTheme;
+        } catch (error) {
+            document.documentElement.dataset.theme = "light";
+        }
+    </script>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+
+            <div class="brand-text">
+                <h2>ESS</h2>
+                <p>Email Shield</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="analyzer">
+                <i class="fas fa-search"></i>
+                <span>Analyze</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="threats">
+                <i class="fas fa-virus"></i>
+                <span>Threats</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="blocked">
+                <i class="fas fa-ban"></i>
+                <span>Blocked</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="analytics">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+
+            <a href="#" class="nav-item" data-page="reports">
+                <i class="fas fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="#" class="nav-item" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar">
+            <div class="header-left">
+                <button
+                    class="menu-toggle icon-btn"
+                    aria-label="Open menu"
+                >
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <h1 id="page-title">Dashboard</h1>
+            </div>
+
+            <div class="header-center">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input
+                        type="text"
+                        placeholder="Search emails..."
+                        id="searchInput"
+                    >
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="system-status">
+                    <div class="status-badge" id="mlStatus">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Initializing</span>
+                    </div>
+                </div>
+
+                <button
+                    class="icon-btn"
+                    id="themeBtn"
+                    title="Toggle theme"
+                    aria-label="Toggle theme"
+                >
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <button
+                    class="icon-btn"
+                    id="refreshBtn"
+                    title="Refresh"
+                >
+                    <i class="fas fa-sync"></i>
+                </button>
+
+                <button
+                    class="icon-btn"
+                    id="notificationBtn"
+                    title="Notifications"
+                >
+                    <i class="fas fa-bell"></i>
+                    <span class="badge" id="notificationBadge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="pages-container">
+            <div id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h2>Real Time Security Dashboard</h2>
+                    <p>Monitor and analyze email threats with ML-powered detection</p>
+                </div>
+
+                <section class="hero">
+                    <div
+                        class="radar"
+                        id="radar"
+                        role="img"
+                        aria-label="Live threat radar"
+                    >
+                        <div class="radar-axes"></div>
+                        <div class="radar-sweep"></div>
+                        <div id="radarBlips"></div>
+                        <div class="radar-core"></div>
+                    </div>
+
+                    <div>
+                        <h2 id="heroTitle">Scanning your inbox</h2>
+
+                        <p id="heroText">
+                            Every email is checked against threat signatures
+                            and an anomaly model. Detected threats appear
+                            on the radar.
+                        </p>
+
+                        <div class="hero-facts">
+                            <span>
+                                Last sweep
+                                <b id="heroSweep">--</b>
+                            </span>
+
+                            <span>
+                                Model
+                                <b id="heroModel">--</b>
+                            </span>
+
+                            <span>
+                                Auto-refresh
+                                <b>30s</b>
+                            </span>
+                        </div>
+
+                        <div
+                            class="hero-readout"
+                            id="heroReadout"
+                            aria-live="polite"
+                        >
+                            Hover a dot to inspect a threat
+                        </div>
+                    </div>
+                </section>
+
+                <div class="metrics-grid">
+                    <div class="metric-card card-primary">
+                        <div class="metric-header">
+                            <i class="fas fa-envelope"></i>
+
+                            <div class="metric-info">
+                                <h3>Total Analyzed</h3>
+                                <p class="metric-value" id="metricTotal">0</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">emails</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-success">
+                        <div class="metric-header">
+                            <i class="fas fa-check-circle"></i>
+
+                            <div class="metric-info">
+                                <h3>Safe</h3>
+                                <p class="metric-value" id="metricSafe">0</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">legitimate</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-warning">
+                        <div class="metric-header">
+                            <i class="fas fa-exclamation-circle"></i>
+
+                            <div class="metric-info">
+                                <h3>Suspicious</h3>
+                                <p class="metric-value" id="metricSuspicious">0</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">flagged</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-danger">
+                        <div class="metric-header">
+                            <i class="fas fa-shield-virus"></i>
+
+                            <div class="metric-info">
+                                <h3>Malicious</h3>
+                                <p class="metric-value" id="metricMalicious">0</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">threats</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-info">
+                        <div class="metric-header">
+                            <i class="fas fa-lock"></i>
+
+                            <div class="metric-info">
+                                <h3>Blocked</h3>
+                                <p class="metric-value" id="metricBlocked">0</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">addresses</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card card-secondary">
+                        <div class="metric-header">
+                            <i class="fas fa-bullseye"></i>
+
+                            <div class="metric-info">
+                                <h3>Detection Rate</h3>
+                                <p class="metric-value" id="metricDetection">0%</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-footer">
+                            <span class="metric-label">flagged emails</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container full-width">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-chart-line"></i>
+                                Email Timeline (Last Hour)
+                            </h3>
+
+                            <span class="chart-info">
+                                Real-time analysis
+                            </span>
+                        </div>
+
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-chart-bar"></i>
+                                Attack Types
+                            </h3>
+                        </div>
+
+                        <canvas id="attackTypesChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-chart-pie"></i>
+                                Classification
+                            </h3>
+                        </div>
+
+                        <canvas id="classificationChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-wave-square"></i>
+                                Threat Distribution
+                            </h3>
+                        </div>
+
+                        <canvas id="threatDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <div class="status-card-content">
+                        <div class="status-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+
+                        <div class="status-info">
+                            <h3>Machine Learning Model</h3>
+                            <p id="modelStatusText">
+                                Training on real-time data...
+                            </p>
+                        </div>
+
+                        <div class="status-actions">
+                            <button
+                                class="btn btn-sm btn-primary"
+                                id="trainModelBtn"
+                            >
+                                <i class="fas fa-graduation-cap"></i>
+                                Train Model
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-bell"></i>
+                            Recent Threats
+                        </h3>
+
+                        <button
+                            class="btn-text"
+                            id="refreshThreatsBtn"
+                        >
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div
+                            id="recentThreatsContainer"
+                            class="threats-list"
+                        >
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>No threats detected yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-analyzer" class="page">
+                <div class="page-header">
+                    <h2>Email Analyzer</h2>
+                    <p>
+                        Analyze individual emails for threats
+                        and vulnerabilities
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-search"></i>
+                            Analyze Email
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+                        <form id="analyzeForm" class="form-grid">
+                            <div class="form-group">
+                                <label>From (Sender)</label>
+                                <input
+                                    type="email"
+                                    id="analyzeFrom"
+                                    placeholder="sender@example.com"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label>To (Recipient)</label>
+                                <input
+                                    type="email"
+                                    id="analyzeTo"
+                                    placeholder="recipient@example.com"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Subject</label>
+                                <input
+                                    type="text"
+                                    id="analyzeSubject"
+                                    placeholder="Email subject line"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Content</label>
+                                <textarea
+                                    id="analyzeContent"
+                                    placeholder="Email body content"
+                                    rows="8"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Headers (Optional)</label>
+                                <textarea
+                                    id="analyzeHeaders"
+                                    placeholder="SPF: pass&#10;DKIM: pass&#10;DMARC: pass"
+                                    rows="4"
+                                ></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary btn-lg"
+                                >
+                                    <i class="fas fa-search"></i>
+                                    Analyze Email
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    data-sample="phish"
+                                >
+                                    <i class="fas fa-fish"></i>
+                                    Try phishing sample
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    data-sample="safe"
+                                >
+                                    <i class="fas fa-envelope-circle-check"></i>
+                                    Try safe sample
+                                </button>
+
+                                <button
+                                    type="reset"
+                                    class="btn btn-secondary"
+                                >
+                                    <i class="fas fa-times"></i>
+                                    Clear
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="analysisResultContainer" class="hidden">
+                    <div class="card result-card">
+                        <div class="card-header">
+                            <h3>
+                                <i class="fas fa-check-circle"></i>
+                                Analysis Results
+                            </h3>
+
+                            <button
+                                class="close-btn"
+                                onclick="
+                                    document
+                                        .getElementById(
+                                            'analysisResultContainer'
+                                        )
+                                        .classList.add('hidden')
+                                "
+                            >
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="result-grid">
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Classification
+                                    </span>
+
+                                    <span
+                                        class="result-value"
+                                        id="resultClassification"
+                                    >
+                                        <span class="badge badge-info">
+                                            N/A
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Risk Score
+                                    </span>
+                                    <span
+                                        class="result-value"
+                                        id="resultRisk"
+                                    >
+                                        0%
+                                    </span>
+                                </div>
+
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Attack Type
+                                    </span>
+                                    <span
+                                        class="result-value"
+                                        id="resultAttackType"
+                                    >
+                                        Normal
+                                    </span>
+                                </div>
+
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Detection Method
+                                    </span>
+                                    <span
+                                        class="result-value"
+                                        id="resultMethod"
+                                    >
+                                        N/A
+                                    </span>
+                                </div>
+
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Anomaly Detected
+                                    </span>
+                                    <span
+                                        class="result-value"
+                                        id="resultAnomaly"
+                                    >
+                                        <i
+                                            class="fas fa-times"
+                                            style="color: #10b981;"
+                                        ></i>
+                                    </span>
+                                </div>
+
+                                <div class="result-item">
+                                    <span class="result-label">
+                                        Timestamp
+                                    </span>
+                                    <span
+                                        class="result-value"
+                                        id="resultTimestamp"
+                                    >
+                                        --
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="result-actions">
+                                <button
+                                    class="btn btn-secondary"
+                                    onclick="
+                                        document
+                                            .getElementById(
+                                                'analysisResultContainer'
+                                            )
+                                            .classList.add('hidden')
+                                    "
+                                >
+                                    <i class="fas fa-times"></i>
+                                    Close
+                                </button>
+
+                                <button
+                                    class="btn btn-warning"
+                                    id="blockSenderBtn"
+                                >
+                                    <i class="fas fa-ban"></i>
+                                    Block Sender
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-threats" class="page">
+                <div class="page-header">
+                    <h2>Active Threats & Alerts</h2>
+                    <p>
+                        Monitor and manage detected threats
+                        in real-time
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-virus"></i>
+                            Threat Feed
+                        </h3>
+
+                        <button
+                            class="btn-text"
+                            id="refreshThreatsListBtn"
+                        >
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>Subject</th>
+                                        <th>Type</th>
+                                        <th>Severity</th>
+                                        <th>Confidence</th>
+                                        <th>Status</th>
+                                        <th>Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="threatsTableBody">
+                                    <tr class="empty-row">
+                                        <td
+                                            colspan="8"
+                                            class="text-center"
+                                        >
+                                            <div class="empty-state">
+                                                <i class="fas fa-shield-halved"></i>
+                                                <p>No threats detected</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-blocked" class="page">
+                <div class="page-header">
+                    <h2>Blocked Addresses</h2>
+                    <p>
+                        Manage blacklisted senders
+                        and IP addresses
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-ban"></i>
+                            Manual Block
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="block-form">
+                            <input
+                                type="email"
+                                id="blockEmailInput"
+                                placeholder="Enter email to block"
+                                required
+                            >
+
+                            <button
+                                class="btn btn-danger"
+                                id="blockEmailBtn"
+                            >
+                                <i class="fas fa-lock"></i>
+                                Block Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-list"></i>
+                            Blocked Senders
+                        </h3>
+
+                        <button
+                            class="btn-text"
+                            id="refreshBlockedBtn"
+                        >
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Email Address</th>
+                                        <th>Reason</th>
+                                        <th>Method</th>
+                                        <th>Blocked On</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="blockedTableBody">
+                                    <tr class="empty-row">
+                                        <td
+                                            colspan="5"
+                                            class="text-center"
+                                        >
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox"></i>
+                                                <p>No blocked senders</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-analytics" class="page">
+                <div class="page-header">
+                    <h2>Analytics & Insights</h2>
+                    <p>
+                        Deep analysis of threats
+                        and email patterns
+                    </p>
+                </div>
+
+                <div class="analytics-cards">
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+
+                        <div class="analytics-content">
+                            <span class="analytics-label">
+                                Total Processed
+                            </span>
+                            <h4 id="analyticsTotal">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-percent"></i>
+                        </div>
+
+                        <div class="analytics-content">
+                            <span class="analytics-label">
+                                Detection Rate
+                            </span>
+                            <h4 id="analyticsRate">0%</h4>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+
+                        <div class="analytics-content">
+                            <span class="analytics-label">
+                                Threat Events
+                            </span>
+                            <h4 id="analyticsThreats">0</h4>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+
+                        <div class="analytics-content">
+                            <span class="analytics-label">
+                                Blocked Addresses
+                            </span>
+                            <h4 id="analyticsBlocked">0</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container full-width">
+                    <div class="chart-header">
+                        <h3>
+                            <i class="fas fa-chart-line"></i>
+                            7-Day Trend
+                        </h3>
+                    </div>
+
+                    <canvas id="trendChart"></canvas>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-chart-bar"></i>
+                                Attack Distribution
+                            </h3>
+                        </div>
+
+                        <canvas id="attackDistributionChart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>
+                                <i class="fas fa-chart-pie"></i>
+                                Severity Breakdown
+                            </h3>
+                        </div>
+
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-reports" class="page">
+                <div class="page-header">
+                    <h2>Reports & Export</h2>
+                    <p>
+                        Generate comprehensive security reports
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-cog"></i>
+                            Report Options
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="report-options">
+                            <label class="checkbox-item">
+                                <input
+                                    type="checkbox"
+                                    id="reportTraffic"
+                                    checked
+                                >
+
+                                <span class="checkbox-label">
+                                    <i class="fas fa-envelope"></i>
+                                    Traffic Summary
+                                </span>
+                            </label>
+
+                            <label class="checkbox-item">
+                                <input
+                                    type="checkbox"
+                                    id="reportThreats"
+                                    checked
+                                >
+
+                                <span class="checkbox-label">
+                                    <i class="fas fa-virus"></i>
+                                    Threats Detected
+                                </span>
+                            </label>
+
+                            <label class="checkbox-item">
+                                <input
+                                    type="checkbox"
+                                    id="reportBlocked"
+                                    checked
+                                >
+
+                                <span class="checkbox-label">
+                                    <i class="fas fa-ban"></i>
+                                    Blocked IPs
+                                </span>
+                            </label>
+
+                            <label class="checkbox-item">
+                                <input
+                                    type="checkbox"
+                                    id="reportAnalytics"
+                                    checked
+                                >
+
+                                <span class="checkbox-label">
+                                    <i class="fas fa-chart-bar"></i>
+                                    Analytics
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="report-actions">
+                            <button
+                                class="btn btn-primary"
+                                id="generatePDFBtn"
+                            >
+                                <i class="fas fa-file-pdf"></i>
+                                Generate PDF
+                            </button>
+
+                            <button
+                                class="btn btn-secondary"
+                                id="exportCSVBtn"
+                            >
+                                <i class="fas fa-file-csv"></i>
+                                Export CSV
+                            </button>
+
+                            <button
+                                class="btn btn-tertiary"
+                                id="exportJSONBtn"
+                            >
+                                <i class="fas fa-code"></i>
+                                Export JSON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>
+                            <i class="fas fa-file-alt"></i>
+                            Daily Report
+                        </h3>
+                    </div>
+
+                    <div class="card-body">
+                        <div
+                            id="reportPreview"
+                            class="report-preview"
+                        >
+                            <div class="empty-state">
+                                <i class="fas fa-file-pdf"></i>
+                                <p>
+                                    Generate a report
+                                    to see preview
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-settings" class="page">
+                <div class="page-header">
+                    <h2>Settings & Configuration</h2>
+                    <p>
+                        System settings and model management
+                    </p>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>
+                                <i class="fas fa-brain"></i>
+                                ML Model Training
+                            </h3>
+                        </div>
+
+                        <div class="card-body">
+                            <p>
+                                Train the ML model on your email data
+                                to improve detection accuracy.
+                            </p>
+
+                            <div
+                                id="trainingStatus"
+                                class="status-box hidden"
+                            ></div>
+
+                            <button
+                                class="btn btn-primary"
+                                id="trainMLBtn"
+                            >
+                                <i class="fas fa-graduation-cap"></i>
+                                Train Model Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>
+                                <i class="fas fa-database"></i>
+                                System Information
+                            </h3>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">
+                                        Database Status
+                                    </span>
+                                    <span
+                                        class="info-value"
+                                        id="dbStatus"
+                                    >
+                                        Connected
+                                    </span>
+                                </div>
+
+                                <div class="info-item">
+                                    <span class="info-label">
+                                        ML Model
+                                    </span>
+                                    <span
+                                        class="info-value"
+                                        id="mlModelStatus"
+                                    >
+                                        Initializing
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>
+                                <i class="fas fa-envelope-open-text"></i>
+                                Gmail Auto-Monitor
+                            </h3>
+                        </div>
+
+                        <div class="card-body">
+                            <p
+                                style="
+                                    margin-bottom: 16px;
+                                    color: var(--text-secondary);
+                                    font-size: 14px;
+                                "
+                            >
+                                Connect your Gmail account to analyze
+                                incoming emails every 30 seconds.
+                                Use an
+                                <strong>App Password</strong>,
+                                not your regular password.
+                            </p>
+
+                            <div
+                                class="form-grid"
+                                id="imapConnectForm"
+                            >
+                                <div class="form-group">
+                                    <label>Gmail Address</label>
+                                    <input
+                                        type="email"
+                                        id="imapEmail"
+                                        placeholder="you@gmail.com"
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label>App Password</label>
+
+                                    <div style="position: relative;">
+                                        <input
+                                            type="password"
+                                            id="imapPassword"
+                                            placeholder="xxxx xxxx xxxx xxxx"
+                                            style="padding-right: 44px;"
+                                        >
+
+                                        <button
+                                            type="button"
+                                            id="toggleImapPassword"
+                                            style="
+                                                position: absolute;
+                                                right: 12px;
+                                                top: 50%;
+                                                transform: translateY(-50%);
+                                                background: none;
+                                                border: none;
+                                                cursor: pointer;
+                                                color: var(--text-secondary);
+                                            "
+                                        >
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="form-actions"
+                                    style="padding-top: 8px;"
+                                >
+                                    <button
+                                        class="btn btn-primary"
+                                        id="connectImapBtn"
+                                    >
+                                        <i class="fas fa-plug"></i>
+                                        Connect &amp; Start Monitoring
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div
+                                id="imapMonitorStatus"
+                                class="status-box hidden"
+                            ></div>
+
+                            <div
+                                id="imapMonitorsList"
+                                style="
+                                    margin-top: 20px;
+                                    display: none;
+                                "
+                            >
+                                <h4
+                                    style="
+                                        font-size: 14px;
+                                        font-weight: 600;
+                                        margin-bottom: 12px;
+                                        color: var(--text-primary);
+                                    "
+                                >
+                                    <i
+                                        class="fas fa-satellite-dish"
+                                        style="color: var(--success);"
+                                    ></i>
+                                    Active Monitors
+                                </h4>
+
+                                <div id="imapMonitorsTable"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card danger-zone">
+                        <div class="card-header">
+                            <h3>
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Danger Zone
+                            </h3>
+                        </div>
+
+                        <div class="card-body">
+                            <p>
+                                Resetting the system will delete
+                                all data and cannot be undone.
+                            </p>
+
+                            <button
+                                class="btn btn-danger btn-lg"
+                                id="resetSystemBtn"
+                            >
+                                <i class="fas fa-redo"></i>
+                                Reset System
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div
+        id="toastContainer"
+        class="toast-container"
+    ></div>
+
+    <div
+        id="confirmModal"
+        class="modal hidden"
+    >
+        <div class="modal-backdrop"></div>
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirmTitle">
+                    Confirm Action
+                </h3>
+
+                <button class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p id="confirmMessage">
+                    Are you sure?
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    class="btn btn-secondary"
+                    id="confirmCancel"
+                >
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+
+                <button
+                    class="btn btn-danger"
+                    id="confirmConfirm"
+                >
+                    <i class="fas fa-check"></i>
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div
+        id="loadingSpinner"
+        class="loading-spinner hidden"
+    >
+        <div class="spinner"></div>
+        <p id="loadingText">Processing...</p>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
